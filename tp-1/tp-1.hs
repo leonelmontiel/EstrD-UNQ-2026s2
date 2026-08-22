@@ -116,9 +116,9 @@ yTambien _ _ = True
 
 --d)
 -- Dados dos booleanos, si alguno de ellos es True devuelve True, sino devuelve False.
-oTambien True _ = True
-oTambien _ True = True
-oTambien _ _ = False
+oBien True _ = True
+oBien _ True = True
+oBien _ _ = False
 
 {-4_ REGISTROS
 1. -}
@@ -203,6 +203,15 @@ unoSi :: Bool -> Int
 -- Dado un booleano devuelve 1 si es True, y 0 si es False.
 unoSi True = 1
 unoSi _ = 0
+
+--c)
+juntarPokemon :: (Entrenador, Entrenador) -> [Pokemon]
+-- Dado un par de entrenadores, devuelve a sus Pokemon en una lista.
+juntarPokemon (e1, e2) = pokemonesDe e1 ++ pokemonesDe e2
+
+pokemonesDe :: Entrenador -> [Pokemon]
+-- Dado un entrenador, develve a sus pokemones en una lista.
+pokemonesDe (E _ pk1 pk2) = [pk1, pk2]
 
 {-5. FUNCIONES POLIMÓRFICAS
 1.
