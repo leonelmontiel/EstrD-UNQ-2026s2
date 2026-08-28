@@ -42,7 +42,7 @@ pertenece _ [] = False
 pertenece e (x:xs) = (e == x) || pertenece e xs
 
 --8_
-apariciones :: Eq a -> a -> [a] -> Int
+apariciones :: Eq a => a -> [a] -> Int
 {- Dado s un elemento e y una lista xs, cuenta la cantidad de apariciones de e en xs. -}
 apariciones _ [] = 0
 apariciones e (x:xs) = unoSi(e==x) + apariciones e xs
@@ -158,7 +158,7 @@ mayoresA edad ps = if edad < 0 then error "la edad no puede ser negativa" else m
 
 mayoresAAux :: Int -> [Persona] -> [Persona]
 {- Dados una edad y una lista de personas devuelve a las personas mayores a esa edad. -}
-mayoresAAux edad (p:ps) = if edad < edad p then p : mayoresAAux edad ps else mayoresAAux edad ps
+mayoresAAux ed (p:ps) = if ed < edad p then p : mayoresAAux ed ps else mayoresAAux ed ps
 
 --b)
 promedioEdad :: [Persona] -> Int
@@ -171,6 +171,11 @@ sumaDeEdades :: [Persona] -> Int
 {- Dada una lista de personas devuelve la suma de todas sus edades. -}
 sumaDeEdades [] = 0
 sumaDeEdades (p:ps) = edad p + sumaDeEdades ps
+
+-- TP1
+edad :: Persona -> Int
+-- Devuelve la edad de una persona.
+edad (P _ e) = e
 
 --c)
 elMasViejo :: [Persona] -> Persona
@@ -210,12 +215,19 @@ esMismoTipoQue Fuego Fuego = True
 esMismoTipoQue Planta Planta = True
 esMismoTipoQue _ _ = False
 
+tipoDe :: Pokemon -> TipoDePokemon
+-- Dado un pokemon devuelve su tipo.
+tipoDe (ConsPokemon t _) = t
+
 --c)
 cuantosDeTipo_De_LeGananATodosLosDe_ :: TipoDePokemon -> Entrenador -> Entrenador -> Int
 {- Dados dos entrenadores, indica la cantidad de Pokemon de cierto tipo pertenecientes al
 primer entrenador, que le ganaran a todos los Pokemon del segundo entrenador. -}
 cuantosDeTipo_De_LeGananATodosLosDe_ tipo (ConsEntrenador _ pks) ent = 
     cantidadQueLeGananATodosLosDe (losDeTipoDeEn tipo pks) (pokemonesDe ent)
+
+losDeTipoDeEn :: TipoDePokemon -> [Pokemon] -> [Pokemon]
+losDeTipoDeEn tipo (p:pk) = if esMismoTipoQue tipo (tipoDe p) then p : losDeTipoDeEn tipo pk else losDeTipoDeEn tipo pk
 
 cantidadQueLeGananATodosLosDe :: [Pokemon] -> [Pokemon] -> Int
 {- Dadas dos listas de Pokemones, indica la cantidad de pokemones que le ganan a todos los pokemones del segundo entrenador. -}
@@ -225,7 +237,15 @@ cantidadQueLeGananATodosLosDe pks1 pks2 = if leGanaATodos (head pks1) pks2 then 
 leGanaATodos :: Pokemon -> [Pokemon] -> Bool
 -- Dado un pokemon, indica si le gana a todos los pokemones de la lista.
 leGanaATodos _ [] = True
-leGanaATodos pk1 (pk2:pks2) = leGanaA pk pk2 && leGanaATodos pk1 pks2
+leGanaATodos pk1 (pk2:pks2) = leGanaA (tipoDe pk1) (tipoDe pk2) && leGanaATodos pk1 pks2
+
+-- TP1
+leGanaA :: TipoDePokemon -> TipoDePokemon -> Bool
+-- Dados dos tipos de pokemon, indica si el primero le gana al segundo.
+leGanaA Agua Fuego = True
+leGanaA Fuego Planta = True
+leGanaA Planta Agua = True
+leGanaA _ _ = False
 
 pokemonesDe :: Entrenador -> [Pokemon]
 -- Dado un entrenador, devuelve los pokemones que posee.
@@ -247,7 +267,7 @@ existeDeTipo tipo (pk:pks) = esMismoTipoQue tipo (tipoDe pk) || existeDeTipo tip
 
 --3.
 data Seniority = Junior | SemiSenior | Senior deriving Show
-data Producto = ConsProyecto String deriving Show
+data Proyecto = ConsProyecto String deriving Show
                         -- nombre
 data Rol = Developer Seniority Proyecto | Management Seniority Proyecto deriving Show
 data Empresa = ConsEmpresa [Rol] deriving Show
@@ -255,7 +275,7 @@ data Empresa = ConsEmpresa [Rol] deriving Show
 --a)
 proyectos :: Empresa-> [Proyecto]
 --Dada una empresa denota la lista de proyectos en los que trabaja, sin elementos repetidos.
-proyectos (ConsEmpresa rs) = proyectosSinRepetidos (proyectosDe rs)
+proyectos (ConsEmpresa rs) = sinProyectosRepetidos (proyectosDe rs)
 
 proyectosDe :: [Rol] -> [Proyecto]
 -- Dada una lista de roles denota la lista de proyectos en los que trabajen.
@@ -309,17 +329,17 @@ existeProyectoEn p (p':ps) = esMismoProyecto p p' || existeProyectoEn p ps
 cantQueTrabajanEn :: [Proyecto]-> Empresa-> Int
 -- Indica la cantidad de empleados que trabajan en alguno de los proyectos dados.
 cantQueTrabajanEn [] _ = 0
-cantQueTrabajanEn ps (ConsEpresa roles) = cantQueTrabajanEnAux ps roles
+cantQueTrabajanEn ps (ConsEmpresa roles) = cantQueTrabajanEnAux ps roles
 
 cantQueTrabajanEnAux :: [Proyecto] -> [Rol] -> Int
 -- Indica la cantidad de empleados de la lista que trabajan en alguno de los proyectos dados.
 cantQueTrabajanEnAux _ [] = 0
 cantQueTrabajanEnAux ps (r:rs) = unoSi(trabajaEn ps r) + cantQueTrabajanEnAux ps rs
 
-trabajaEn :: [Proyecto] -> Rol -> Bol
+trabajaEn :: [Proyecto] -> Rol -> Bool
 -- Indica si el empleado trabaja en alguno de los proyectos dados.
-trabajanEn ps (Developer _ p) = existeProyectoEn p ps
-trabajanEn ps (Management _ p) = existeProyectoEn p ps
+trabajaEn ps (Developer _ p) = existeProyectoEn p ps
+trabajaEn ps (Management _ p) = existeProyectoEn p ps
 
 --d)
 asignadosPorProyecto :: Empresa-> [(Proyecto, Int)]
