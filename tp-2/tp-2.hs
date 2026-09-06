@@ -58,17 +58,19 @@ losMenoresA _ [] = []
 losMenoresA n (m:ms) = if m < n then m : losMenoresA n ms else losMenoresA n ms
 
 --10_
-losDeLongitudMayorA :: Int -> [[a]] -> [[a]]
+lasDeLongitudMayorA :: Int -> [[a]] -> [[a]]
 {- Dados un número n y una lista de listas, devuelve la lista de aquellas listas que tienen más de n elementos.
 Precondición: n debe ser un número no negativo. -}
-losDeLongitudMayorA _ [] = []
-losDeLongitudMayorA n xs = if n < 0 then error "n debe ser un número no negativo" else losDeLongitudMayorA n xs
-losDeLongitudMayorA n (xs:xss) = if longitud xs > n then xs : losDeLongitudMayorA n xss else losDeLongitudMayorA n xss
+lasDeLongitudMayorA n _
+    | n < 0 = error "n debe ser un número no negativo"
+lasDeLongitudMayorA _ [] = []
+lasDeLongitudMayorA n (xs:xss) = if longitud xs > n then xs : lasDeLongitudMayorA n xss else lasDeLongitudMayorA n xss
 
 --11_
 agregarAlFinal :: [a] -> a -> [a]
 {- Dados una lista y un elemento, devuelve una lista con ese elemento agregado al final de la lista. -}
-agregarAlFinal xs e = xs ++ [e]
+agregarAlFinal [] e = [e]
+agregarAlFinal (x:xs) e = x : agregarAlFinal xs e
 
 --12_
 agregar :: [a] -> [a] -> [a]
@@ -158,6 +160,7 @@ mayoresA edad ps = if edad < 0 then error "la edad no puede ser negativa" else m
 
 mayoresAAux :: Int -> [Persona] -> [Persona]
 {- Dados una edad y una lista de personas devuelve a las personas mayores a esa edad. -}
+mayoresAAux _ [] = []
 mayoresAAux ed (p:ps) = if ed < edad p then p : mayoresAAux ed ps else mayoresAAux ed ps
 
 --b)
@@ -183,7 +186,10 @@ elMasViejo :: [Persona] -> Persona
 Precondición: la lista debe poseer al menos una persona. -}
 elMasViejo [] = error "la lista debe poseer al menos una persona"
 elMasViejo [p] = p
-elMasViejo (p:ps) = if edad p > edad (elMasViejo ps) then p else elMasViejo ps
+elMasViejo (p:ps) = personaMasVieja p (elMasViejo ps)
+
+personaMasVieja :: Persona -> Persona -> Persona
+personaMasVieja p1 p2 = if edad p1 > edad p2 then p1 else p2
 
 -- 2.
 data TipoDePokemon = Agua | Fuego | Planta deriving Show
@@ -223,16 +229,15 @@ tipoDe (ConsPokemon t _) = t
 cuantosDeTipo_De_LeGananATodosLosDe_ :: TipoDePokemon -> Entrenador -> Entrenador -> Int
 {- Dados dos entrenadores, indica la cantidad de Pokemon de cierto tipo pertenecientes al
 primer entrenador, que le ganaran a todos los Pokemon del segundo entrenador. -}
-cuantosDeTipo_De_LeGananATodosLosDe_ tipo (ConsEntrenador _ pks) ent = 
-    cantidadQueLeGananATodosLosDe (losDeTipoDeEn tipo pks) (pokemonesDe ent)
+cuantosDeTipo_De_LeGananATodosLosDe_ t (ConsEntrenador _ pks) e2 = cantPokemonesDeTipoVencedores t pks (pokemonesDe e2)
 
-losDeTipoDeEn :: TipoDePokemon -> [Pokemon] -> [Pokemon]
-losDeTipoDeEn tipo (p:pk) = if esMismoTipoQue tipo (tipoDe p) then p : losDeTipoDeEn tipo pk else losDeTipoDeEn tipo pk
-
-cantidadQueLeGananATodosLosDe :: [Pokemon] -> [Pokemon] -> Int
-{- Dadas dos listas de Pokemones, indica la cantidad de pokemones que le ganan a todos los pokemones del segundo entrenador. -}
-cantidadQueLeGananATodosLosDe [] _ = 0
-cantidadQueLeGananATodosLosDe pks1 pks2 = if leGanaATodos (head pks1) pks2 then longitud pks1 else 0
+cantPokemonesDeTipoVencedores :: TipoDePokemon -> [Pokemon] -> [Pokemon] -> Int
+{- Cuenta los Pokemon del tipo indicado que le ganan a todos los oponentes. -}
+cantPokemonesDeTipoVencedores _ [] _ = 0
+cantPokemonesDeTipoVencedores t (pk:pks) oponentes =
+    if esMismoTipoQue t (tipoDe pk) && leGanaATodos pk oponentes
+       then 1 + cantPokemonesDeTipoVencedores t pks oponentes
+       else cantPokemonesDeTipoVencedores t pks oponentes
 
 leGanaATodos :: Pokemon -> [Pokemon] -> Bool
 -- Dado un pokemon, indica si le gana a todos los pokemones de la lista.
@@ -275,26 +280,20 @@ data Empresa = ConsEmpresa [Rol] deriving Show
 --a)
 proyectos :: Empresa-> [Proyecto]
 --Dada una empresa denota la lista de proyectos en los que trabaja, sin elementos repetidos.
-proyectos (ConsEmpresa rs) = sinProyectosRepetidos (proyectosDe rs)
+proyectos (ConsEmpresa rs) = proyectosSinRepetir rs []
 
-proyectosDe :: [Rol] -> [Proyecto]
--- Dada una lista de roles denota la lista de proyectos en los que trabajen.
-proyectosDe [] = []
-proyectosDe (r:rs) = proyectoDe r : proyectosDe rs
+proyectosSinRepetir :: [Rol] -> [Proyecto] -> [Proyecto]
+-- Recorre los roles una sola vez y agrega cada proyecto solo si todavía no fue visto.
+proyectosSinRepetir [] vistos = reversa vistos
+proyectosSinRepetir (r:rs) vistos =
+    if existeProyectoEn (proyectoDe r) vistos
+       then proyectosSinRepetir rs vistos
+       else proyectosSinRepetir rs (proyectoDe r : vistos)
 
 proyectoDe :: Rol -> Proyecto
 -- Dado un rol devuelve el proyecto al que está asignado.
 proyectoDe (Developer _ p) = p
 proyectoDe (Management _ p) = p
-
-sinProyectosRepetidos :: [Proyecto] -> [Proyecto]
--- Dada una lista de proyectos, la devuelve sin elementos repetidos.
-sinProyectosRepetidos [] = []
-sinProyectosRepetidos [p] = [p]
-sinProyectosRepetidos (p:ps) = 
-    if esMismoProyecto p (head ps)
-    then sinProyectosRepetidos ps
-    else p : sinProyectosRepetidos ps
 
 esMismoProyecto :: Proyecto -> Proyecto -> Bool
 -- indica si los proyectos dados por parámetro coinciden.
@@ -313,12 +312,14 @@ losDevSenior (ConsEmpresa roles) ps = losDevSeniorAux roles ps
 losDevSeniorAux :: [Rol] -> [Proyecto] -> Int
 -- Dada una lista de roles, indica la cantidad de desarrolladores Senior que pertenecen a los proyectos dados por parámetro.
 losDevSeniorAux [] _ = 0
-losDevSeniorAux (r:rs) ps = unoSi(existeSeniorEn r ps) + losDevSeniorAux rs ps
+losDevSeniorAux (r:rs) ps =
+    unoSi (esDevSenior r && existeProyectoEn (proyectoDe r) ps)
+    + losDevSeniorAux rs ps
 
-existeSeniorEn :: Rol -> [Proyecto] -> Bool
--- Dado un rol indica si es un Senior que pertenece a alguno de los proyectos dados por parámetro.
-existeSeniorEn (Developer Senior p) ps = existeProyectoEn p ps
-existeSeniorEn _ _ = False
+esDevSenior :: Rol -> Bool
+-- Indica si un rol corresponde a un desarrollador Senior.
+esDevSenior (Developer Senior _) = True
+esDevSenior _ = False
 
 existeProyectoEn :: Proyecto -> [Proyecto] -> Bool
 -- Dado un proyecto, indica si pertenece a la lista de proyectos dados por parámetro.
