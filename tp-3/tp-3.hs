@@ -178,9 +178,14 @@ aparicionesT x (NodeT y t1 t2) = unoSi (x==y) + (aparicionesT x t1) + (aparicion
   -- 6)  Dado un árbol devuelve los elementos que se encuentran en sus hojas. NOTA: en este tipo se define como hoja a un nodo con dos hijos vacíos.
 leaves::Tree a->[a]
 leaves EmptyT = []
-leaves (NodeT x EmptyT EmptyT) = [x]
 leaves (NodeT x t1 t2) = singularSi x (esHoja t1 t2)  ++ leaves t1 ++ leaves t2
 -- Precondicion: ninguna
+{- Esta forma estaría bien también?
+leaves :: Tree a -> [a]
+leaves EmptyT = []
+leaves (NodeT x EmptyT EmptyT) = [x]
+leaves (NodeT x ti td) = leaves ti ++ leaves td
+-}
 
 singularSi :: a -> Bool -> [a]
 singularSi x True  = [x]
@@ -196,6 +201,12 @@ esHoja _      _      = False
 heightT :: Tree a -> Int
 heightT EmptyT          = 0
 heightT (NodeT x n1 n2) = 1 +  max (heightT n1) (heightT n2)
+{- Esta forma estaría bien también?
+heightT :: Tree a -> Int
+heightT EmptyT = 0
+heightT (NodeT x EmptyT td) = 1 + heightT td
+heightT (NodeT x ti EmptyT) = 1 + heightT ti
+-}
 
   -- 8) Dado un árbol devuelve el árbol resultante de intercambiar el hijo izquierdo con el derecho, en cada nodo del árbol.
 mirrorT :: Tree a -> Tree a
@@ -225,10 +236,18 @@ juntarNiveles  (xs:xss) (ys:yss) = (xs ++ ys) : juntarNiveles xss yss
 
   -- 12) Devuelve los elementos de la rama más larga del árbol
 ramaMasLarga :: Tree a -> [a]
-ramaMasLarga EmptyT = []
-ramaMasLarga (NodeT x n1 n2) = if heightT n1 > heightT n2
-                                  then x : ramaMasLarga n1
-                                  else x : ramaMasLarga n2                 
+ramaMasLarga arbol = snd (alturaYRama arbol)
+
+alturaYRama :: Tree a -> (Int, [a])
+alturaYRama EmptyT = (0, [])
+alturaYRama (NodeT x n1 n2) =
+  elegirRama x (alturaYRama n1) (alturaYRama n2)
+
+elegirRama :: a -> (Int, [a]) -> (Int, [a]) -> (Int, [a])
+elegirRama x (altura1, rama1) (altura2, rama2) =
+  if altura1 > altura2
+  then (1 + altura1, x : rama1)
+  else (1 + altura2, x : rama2)
 
    {-13)  Dado un árbol devuelve todos los caminos, es decir, los caminos desde la raíz
  hasta cualquiera de los nodos.  ATENCIÓN: se trata de todos los caminos, y no solamente de los maximales (o sea, de la raíz hasta la hoja), o sea, por ejemplo
