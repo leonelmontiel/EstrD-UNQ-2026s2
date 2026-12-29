@@ -1,0 +1,9 @@
+Bibliografía complementaria
+Okasaki, Chris. Purely Functional Data Structures. Cambridge University Press, 1998.
+
+Weiss, Mark Allen. Data Structures and Algorithm in C. Addison-Wesley, 1997 (2da edición).
+
+Cormen, Thomas; Leiserson, Charles E.;  Rivest, Ronald L.; Stein, Clifford. Introduction to Algorithms, MIT Press, 2001 (3era edición).
+
+Fejer, Peter A.; Simovici, Dan A. Mathematical Foundations of Computer Science. Vol.I: Sets, Relations, and Induction. Springer Verlag, 1991.
+
